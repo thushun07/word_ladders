@@ -122,7 +122,7 @@ class LadderGraph(GraphHelper):
         if len(ladder) < 2: #if there's less than two words in the ladder
             return False
         for i in range(len(ladder) - 1):
-            if (ladder[i+1]).lower() not in self.get_neighbors(ladder[i].lower()):
+            if (ladder[i+1]).lower() not in self.get_neighbors(ladder[i].lower()): #if the next vertex is not a neighbor
                 return False
         return True
 
@@ -191,12 +191,14 @@ class LadderGraph(GraphHelper):
         start = start.lower()
         target = target.lower()
 
-        if start == target:
+        if start == target: #if start and target is same, return empty set
             return set()
-        elif start in self.vertices and target in self.vertices:
-            return self.get_shortest_bfs_path(start, target)
-        else:
+        if start not in self.vertices and target not in self.vertices: #if they're not a vertex, return empty set
             return set()
+        elif start in self.vertices and target in self.vertices: #if they're both vertexes, append
+            return self.get_all_shortest_bfs_paths(start, target)
+
+        return set()
 
     def get_all_ladders(self, start:str, target:str, max_rungs=math.inf) -> set[tuple[str]]:
         ''' Finds all of the paths connecting the start vertex with the target vertex that contain a number of rungs less than or equal to max_rungs.
@@ -216,14 +218,14 @@ class LadderGraph(GraphHelper):
         >>> myLadderGraph.get_all_ladders('foul', 'poll', 3) == expected
         True
         '''
-        start = start.lower()
+        start = start.lower() #make starting word and target lowercase
         target = target.lower()
-        path_queue = [[start]]
+        path_queue = [[start]] #list with single element which is start
         newer_path = set()
         shortest_path = self.get_shortest_bfs_path_length(start, target)
 
         while path_queue:
-            old_path = path_queue.pop(0)
+            old_path = path_queue.pop(0) #remove item at first index (0 index)
             last_node = old_path[-1]
 
             if len(old_path) - 1 > max_rungs:
@@ -233,7 +235,7 @@ class LadderGraph(GraphHelper):
                 if neighbor not in old_path:
                     new_path = old_path + [neighbor]
                     if neighbor == target:
-                        if (len(new_path) - 2 <= max_rungs) and (len(new_path) - 2 == shortest_path):
+                        if (len(new_path) - 2 <= max_rungs) and (len(new_path) - 2 <= shortest_path): #
                             newer_path.add(tuple(new_path))
                     else:
                         path_queue.append(new_path)
